@@ -13,6 +13,8 @@ import TranslationOverrideProvider from "../../languages/TranslationOverrideProv
 import ModuleHostProvider from "../../modules/ModuleHostProvider";
 import ModuleMessagesProvider from "../../modules/ModuleMessagesProvider";
 import { ConfigurationContext, NotificationContext } from "./contexts";
+import ApplicationContextProvider from "../common/ApplicationContextProvider";
+import ExtensionSlot from "../../modules/ExtensionSlot";
 import { useNotificationList } from "./notificationList";
 
 // Declared in ./contexts so a component Layout renders can read one without
@@ -193,56 +195,59 @@ export default function Layout(props) {
       >
         <TranslationOverrideProvider>
           <ModuleMessagesProvider>
-            <NotificationContext.Provider
-              value={{
-                notificationVisible,
-                setNotificationVisible,
-                notifications,
-                addNotification,
-                removeNotification,
-                notificationShown,
-              }}
-            >
-              {isStandaloneRoute ? (
-                <Theme theme="white">
-                  <Content
-                    data-testid="content-wrapper"
-                    data-standalone="true"
-                    className="content-standalone"
-                  >
-                    {children}
-                  </Content>
-                </Theme>
-              ) : (
-                <div className="d-flex flex-column min-vh-100">
-                  <Header
-                    onChangeLanguage={props.onChangeLanguage}
-                    navOpen={navOpen}
-                    isDesktop={isDesktop}
-                    navPinned={navPinned}
-                    navPersistent={navPersistent}
-                    toggleNavPinned={toggleNavPinned}
-                    toggleSideNav={() => setDrawerOpen((open) => !open)}
-                    closeSideNav={closeSideNav}
-                    navContext={navContext}
-                    showSideNav={!isFocusedAuthRoute}
-                  />
-                  {/* Theme wrapper creates white theme zone for content area */}
-                  {/* Global SCSS theme = blue header/nav, this = light content */}
+            <ApplicationContextProvider>
+              <NotificationContext.Provider
+                value={{
+                  notificationVisible,
+                  setNotificationVisible,
+                  notifications,
+                  addNotification,
+                  removeNotification,
+                  notificationShown,
+                }}
+              >
+                {isStandaloneRoute ? (
                   <Theme theme="white">
                     <Content
                       data-testid="content-wrapper"
-                      className={`${isLocked ? "content-nav-locked" : ""}${
-                        isAdminContext ? " content-admin-context" : ""
-                      }`.trim()}
+                      data-standalone="true"
+                      className="content-standalone"
                     >
                       {children}
                     </Content>
                   </Theme>
-                  <Footer />
-                </div>
-              )}
-            </NotificationContext.Provider>
+                ) : (
+                  <div className="d-flex flex-column min-vh-100">
+                    <Header
+                      onChangeLanguage={props.onChangeLanguage}
+                      navOpen={navOpen}
+                      isDesktop={isDesktop}
+                      navPinned={navPinned}
+                      navPersistent={navPersistent}
+                      toggleNavPinned={toggleNavPinned}
+                      toggleSideNav={() => setDrawerOpen((open) => !open)}
+                      closeSideNav={closeSideNav}
+                      navContext={navContext}
+                      showSideNav={!isFocusedAuthRoute}
+                    />
+                    {/* Theme wrapper creates white theme zone for content area */}
+                    {/* Global SCSS theme = blue header/nav, this = light content */}
+                    <Theme theme="white">
+                      <Content
+                        data-testid="content-wrapper"
+                        className={`${isLocked ? "content-nav-locked" : ""}${
+                          isAdminContext ? " content-admin-context" : ""
+                        }`.trim()}
+                      >
+                        {children}
+                      </Content>
+                    </Theme>
+                    <Footer />
+                  </div>
+                )}
+              </NotificationContext.Provider>
+              <ExtensionSlot name="application.guidance" />
+            </ApplicationContextProvider>
           </ModuleMessagesProvider>
         </TranslationOverrideProvider>
       </ConfigurationContext.Provider>

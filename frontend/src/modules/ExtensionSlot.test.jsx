@@ -78,6 +78,28 @@ describe("ExtensionSlot", () => {
     expect(container.innerHTML).toBe("");
   });
 
+  it("renders a loaded module's help-panel contribution", () => {
+    hostValue.slots = {
+      "help.side-panel": [
+        {
+          moduleId: "workflow-guidance",
+          remoteName: "workflow_guidance",
+          expose: "./WorkflowGuidanceToggle",
+          order: 100,
+          permission: "mod.workflow-guidance.view",
+        },
+      ],
+    };
+    mount(["mod.workflow-guidance.view"], {
+      name: "help.side-panel",
+      context: {},
+    });
+
+    expect(
+      screen.getByTestId("remote-workflow-guidance-./WorkflowGuidanceToggle"),
+    ).toHaveTextContent("help.side-panel");
+  });
+
   it("wraps the contributions when the page asks for it", () => {
     hostValue.slots = {
       "patient.header.actions": [

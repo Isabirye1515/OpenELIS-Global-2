@@ -5,6 +5,8 @@ import { IntlProvider } from "react-intl";
 import { MemoryRouter } from "react-router-dom";
 import messages from "../../languages/en.json";
 import UserSessionDetailsContext from "../../UserSessionDetailsContext";
+import ApplicationContextContext from "../../ApplicationContextContext";
+import ApplicationContextProvider from "../common/ApplicationContextProvider";
 import { ConfigurationContext } from "../layout/Layout";
 import SecureRoute from "./SecureRoute";
 import { Roles } from "../utils/Utils";
@@ -77,6 +79,61 @@ describe("SecureRoute permission prop", () => {
       routeProps: { role: "Results" },
     });
     expect(screen.getByText("GUARDED CONTENT")).toBeInTheDocument();
+  });
+
+  test("publishes stable context metadata only for an authorized route", async () => {
+    function ContextProbe() {
+      const { context } = React.useContext(ApplicationContextContext);
+      return (
+        <div data-testid="application-context">
+          {context.applicationContext.module}:
+          {context.applicationContext.screen}:
+          {context.applicationContext.menuElementId}
+        </div>
+      );
+    }
+
+    render(
+      <IntlProvider locale="en" messages={messages}>
+        <UserSessionDetailsContext.Provider
+          value={{
+            userSessionDetails: {
+              authenticated: true,
+              roles: ["Reception"],
+              permissions: [],
+              userId: "1",
+            },
+            errorLoadingSessionDetails: false,
+            isCheckingLogin: () => false,
+            logout: vi.fn(),
+          }}
+        >
+          <ConfigurationContext.Provider
+            value={{ configurationProperties: {} }}
+          >
+            <MemoryRouter initialEntries={["/guarded"]}>
+              <ApplicationContextProvider>
+                <SecureRoute
+                  path="/guarded"
+                  exact
+                  role="Reception"
+                  applicationContext={{
+                    module: "SPECIMEN",
+                    screen: "SPECIMEN_RECEPTION",
+                    menuElementId: "menu_sample_shipment",
+                  }}
+                  component={ContextProbe}
+                />
+              </ApplicationContextProvider>
+            </MemoryRouter>
+          </ConfigurationContext.Provider>
+        </UserSessionDetailsContext.Provider>
+      </IntlProvider>,
+    );
+
+    expect(await screen.findByTestId("application-context")).toHaveTextContent(
+      "SPECIMEN:SPECIMEN_RECEPTION:menu_sample_shipment",
+    );
   });
 
   test("keeps route content rendered when inactivity prompt modal is active", () => {

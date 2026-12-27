@@ -26,14 +26,14 @@ import org.openelisglobal.module.version.VersionRanges;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Runs every validated module's changelog after the core changelog and before
- * the entity manager factory is built, in dependency order, through the
- * Liquibase API with the module's class loader as the resource accessor (the
- * changelog lives inside the module JAR, which only that loader can see).
- * Changesets share the core's {@code databasechangelog} table, so every
- * changeset id must start with {@code <id>-} and carry the module id as its
- * author; the runner refuses a changelog that breaks the rule before touching
- * the database.
+ * Runs every validated module's changelog after the core changelog before the
+ * entity manager factory is built. Module changelogs run in dependency order
+ * through the Liquibase API with the module's class loader as the resource
+ * accessor (the changelog lives inside the module JAR, which only that loader
+ * can see). Changesets share the core's {@code databasechangelog} table, so
+ * every changeset id must start with {@code <id>-} and carry the module id as
+ * its author; the runner refuses a changelog that breaks the rule before
+ * touching the database.
  *
  * <p>
  * The installed version of each module is recorded in

@@ -688,6 +688,13 @@ which includes the module's changelog files in order, the way the core's
 </changeSet>
 ```
 
+Core-owned default data that depends on a module's tables belongs in
+`src/main/resources/liquibase/module-seeds/` and is run by the
+`post-module-changelog.xml` after module changelogs complete. Use table
+preconditions with `onFail="CONTINUE"` so the seed is deferred when the module
+is absent. Seed SQL must use stable keys and insert only missing rows; it must
+not overwrite local administrator changes.
+
 Rules the core enforces before running anything:
 
 - Every changeset id starts with `<id>-`, and its author is the module id.
@@ -984,10 +991,11 @@ module adds UI inside a core page.
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------- |
 | `home.dashboard.cards`   | Home dashboard, after the core tiles (`frontend/src/components/home/Dashboard.tsx`)                                                                                                                               | `user` (the session details), `slot` | No dashboard tile is selected |
 | `patient.header.actions` | Patient header, before the patient id tags (`frontend/src/components/common/PatientHeader.jsx`), used by order modify, the pathology, cytology and IHC cases, program cases, the results viewer and patient merge | `patientId` (a string), `slot`       | The header shows a patient    |
+| `help.side-panel`        | Help panel in the core header                                                                                                                                                                                     | `slot`                               | The header Help panel renders |
 
 The catalogue is exported as `SLOTS` from
-`frontend/src/modules/ExtensionSlot.jsx`. Both slots are experimental: their
-props may still change in a frontend contract minor.
+`frontend/src/modules/ExtensionSlot.jsx`. Extension slots are experimental:
+their props may still change in a frontend contract minor.
 
 ### Contribute to a slot
 

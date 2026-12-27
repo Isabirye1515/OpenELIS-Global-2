@@ -11,6 +11,7 @@ import React, { useContext, useMemo } from "react";
 import {
   ConfigurationContext,
   NotificationContext,
+  ApplicationContextContext,
   UserSessionDetailsContext,
   testSession,
 } from "./contexts.js";
@@ -56,6 +57,9 @@ export const useSession = () => {
     ? value
     : { userSessionDetails: testSession };
 };
+
+export const useApplicationContext = () =>
+  useContext(ApplicationContextContext);
 
 export const usePermission = (key) => !deniedPermissions.has(key);
 

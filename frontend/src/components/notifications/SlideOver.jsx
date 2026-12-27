@@ -11,6 +11,7 @@ const SlideOver = ({
   dialogClass = "",
   title,
   onlyChild = false,
+  modal = true,
   backdropBlur = true,
   closeOnBackdropClick = true,
   onCloseClick,
@@ -43,17 +44,26 @@ const SlideOver = ({
   };
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "auto";
-  }, [open]);
+    if (modal) {
+      document.body.style.overflow = open ? "hidden" : "auto";
+    }
+  }, [modal, open]);
 
   return ReactDOM.createPortal(
-    <div className={classNames("slide-over-root", { show: open })}>
-      <div
-        className={classNames("slide-over-backdrop", {
-          "backdrop-blur": backdropBlur,
-        })}
-        onClick={closeOnBackdropClick ? () => setOpen(false) : null}
-      ></div>
+    <div
+      className={classNames("slide-over-root", {
+        show: open,
+        "non-modal": !modal,
+      })}
+    >
+      {modal && (
+        <div
+          className={classNames("slide-over-backdrop", {
+            "backdrop-blur": backdropBlur,
+          })}
+          onClick={closeOnBackdropClick ? () => setOpen(false) : null}
+        ></div>
+      )}
       <div
         className={classNames(
           "slide-over-panel",
@@ -64,6 +74,9 @@ const SlideOver = ({
           },
           slideFrom === "left" ? "slide-over-left" : "slide-over-right",
         )}
+        role="dialog"
+        aria-label={typeof title === "string" ? title : undefined}
+        aria-modal={modal ? "true" : undefined}
       >
         {onlyChild ? (
           children
@@ -82,6 +95,8 @@ const SlideOver = ({
               <button
                 id="close-slide-over"
                 className="close-button"
+                aria-label="Close"
+                title="Close"
                 onClick={() => {
                   setOpen(false);
                   onCloseClick && onCloseClick();
@@ -109,6 +124,7 @@ SlideOver.propTypes = {
   dialogClass: PropTypes.string,
   title: PropTypes.node,
   onlyChild: PropTypes.bool,
+  modal: PropTypes.bool,
   backdropBlur: PropTypes.bool,
   closeOnBackdropClick: PropTypes.bool,
   onCloseClick: PropTypes.func,

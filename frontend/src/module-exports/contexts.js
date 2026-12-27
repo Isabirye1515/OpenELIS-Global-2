@@ -5,6 +5,7 @@
  * the common cases as hooks.
  */
 export { default as UserSessionDetailsContext } from "../UserSessionDetailsContext";
+export { default as ApplicationContextContext } from "../ApplicationContextContext";
 export {
   ConfigurationContext,
   NotificationContext,

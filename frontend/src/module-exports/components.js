@@ -14,6 +14,7 @@ export { default as CustomTextInput } from "../components/common/CustomTextInput
 export { default as CustomCheckBox } from "../components/common/CustomCheckBox";
 export { default as AutoComplete } from "../components/common/AutoComplete";
 export { default as PageBreadCrumb } from "../components/common/PageBreadCrumb";
+export { default as SlideOver } from "../components/notifications/SlideOver";
 export { default as ConfirmPopup } from "../components/common/ConfirmPopup";
 export {
   AlertDialog,

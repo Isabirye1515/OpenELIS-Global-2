@@ -184,6 +184,17 @@ export const PageBreadCrumb = ({ breadcrumbs = [] }) => (
   </nav>
 );
 
+export const SlideOver = ({ open, setOpen, children, title }) =>
+  open ? (
+    <div role="dialog" aria-label={title}>
+      <button type="button" aria-label="Close" onClick={() => setOpen(false)}>
+        Close
+      </button>
+      <h2>{title}</h2>
+      {children}
+    </div>
+  ) : null;
+
 export const ConfirmPopup = ({ isOpen, onClose, onConfirm, messageCode }) =>
   isOpen ? (
     <div role="dialog">

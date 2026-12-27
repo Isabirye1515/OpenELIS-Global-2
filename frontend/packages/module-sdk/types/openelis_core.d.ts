@@ -256,6 +256,51 @@ declare module "openelis_core/contexts" {
   }
   /** Null outside the shell's Layout. */
   export const ConfigurationContext: Context<ConfigurationContextValue | null>;
+
+  export interface WorkflowContext {
+    workflowId: string | null;
+    currentStep: string | null;
+    userActivity: string | null;
+    workflowState: string | null;
+  }
+  export interface ApplicationContextSnapshot {
+    userContext: {
+      authenticated: boolean;
+      userId: string | null;
+      roles: string[];
+      permissions: string[];
+    };
+    applicationContext: {
+      module: string;
+      screen: string;
+      menuElementId: string | null;
+      route: string;
+      version: string | null;
+    };
+    workflowContext: WorkflowContext;
+    activityContext: {
+      action: string | null;
+      entityType: string | null;
+      entityId: string | null;
+      validationErrors: unknown[];
+      events: unknown[];
+    };
+  }
+  export interface ApplicationContextValue {
+    context: ApplicationContextSnapshot | null;
+    setRouteContext: (metadata: {
+      module: string;
+      screen: string;
+      menuElementId?: string | null;
+    }) => void;
+    setWorkflowContext: (update: Partial<WorkflowContext>) => void;
+    setActivityContext: (
+      update: Partial<ApplicationContextSnapshot["activityContext"]>,
+    ) => void;
+    clearWorkflowContext: () => void;
+    clearActivityContext: () => void;
+  }
+  export const ApplicationContextContext: Context<ApplicationContextValue>;
 }
 
 declare module "openelis_core/sdk" {
@@ -263,6 +308,7 @@ declare module "openelis_core/sdk" {
   import type { ApiFailure } from "openelis_core/api";
   import type {
     NotificationContextValue,
+    ApplicationContextValue,
     UserSessionContextValue,
   } from "openelis_core/contexts";
 
@@ -272,6 +318,8 @@ declare module "openelis_core/sdk" {
   export type ExtensionSlotName =
     | "home.dashboard.cards"
     | "patient.header.actions"
+    | "application.guidance"
+    | "help.side-panel"
     | (string & {});
   /** Renders every started module's contribution to the slot, each with {...context, slot}. */
   export interface ExtensionSlotProps {
@@ -293,6 +341,7 @@ declare module "openelis_core/sdk" {
   export const ModuleErrorBoundary: ComponentType<ModuleErrorBoundaryProps>;
 
   export function useSession(): UserSessionContextValue;
+  export function useApplicationContext(): ApplicationContextValue;
   /** The full permission key, `mod.<id>.<key>` for one of the manifest's or a core key; the shell does not expand it. */
   export function usePermission(key: string): boolean;
   export function useRole(role: string): boolean;
@@ -559,6 +608,21 @@ declare module "openelis_core/components" {
   export const PageBreadCrumb: ComponentType<{
     breadcrumbs: BreadcrumbEntry[];
   }>;
+
+  export interface SlideOverProps {
+    open: boolean;
+    setOpen: Dispatch<SetStateAction<boolean>>;
+    children: ReactNode;
+    slideFrom?: "left" | "right" | "top" | "bottom";
+    dialogClass?: string;
+    title?: ReactNode;
+    onlyChild?: boolean;
+    modal?: boolean;
+    backdropBlur?: boolean;
+    closeOnBackdropClick?: boolean;
+    onCloseClick?: () => void;
+  }
+  export const SlideOver: ComponentType<SlideOverProps>;
 
   /** (inferred) */
   export const ConfirmPopup: ComponentType<{

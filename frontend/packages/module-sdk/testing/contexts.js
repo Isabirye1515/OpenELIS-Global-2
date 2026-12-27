@@ -54,3 +54,39 @@ export const NotificationContext = createContext({
   addNotification: () => {},
   removeNotification: () => {},
 });
+
+export const ApplicationContextContext = createContext({
+  context: {
+    userContext: {
+      authenticated: true,
+      userId: testSession.userId,
+      roles: testSession.roles,
+      permissions: testSession.permissions,
+    },
+    applicationContext: {
+      module: "CORE",
+      screen: "UNKNOWN",
+      menuElementId: null,
+      route: "/",
+      version: null,
+    },
+    workflowContext: {
+      workflowId: null,
+      currentStep: null,
+      userActivity: null,
+      workflowState: null,
+    },
+    activityContext: {
+      action: "route_change",
+      entityType: null,
+      entityId: null,
+      validationErrors: [],
+      events: [],
+    },
+  },
+  setRouteContext: () => {},
+  setWorkflowContext: () => {},
+  setActivityContext: () => {},
+  clearWorkflowContext: () => {},
+  clearActivityContext: () => {},
+});

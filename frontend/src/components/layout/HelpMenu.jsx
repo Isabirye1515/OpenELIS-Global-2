@@ -3,6 +3,7 @@ import { useIntl } from "react-intl";
 import { HeaderGlobalAction, HeaderPanel } from "@carbon/react";
 import { Close, Help } from "@carbon/icons-react";
 import { getFromOpenElisServer } from "../utils/Utils";
+import ExtensionSlot from "../../modules/ExtensionSlot";
 
 function webUrl(value) {
   if (typeof value !== "string" || !value.trim()) return "";
@@ -170,6 +171,7 @@ const HelpMenu = ({ helpOpen, handlePanelToggle, enabled = true }) => {
             </li>
           ))}
         </ul>
+        <ExtensionSlot name="help.side-panel" />
       </HeaderPanel>
     </>
   );

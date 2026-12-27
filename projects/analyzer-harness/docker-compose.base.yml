@@ -54,6 +54,23 @@ services:
       interval: 10s
       retries: 10
 
+  guidance-graph:
+    image: neo4j:5.26-community
+    profiles: [workflow-guidance]
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+    volumes:
+      - guidance-graph-data:/data
+    healthcheck:
+      test: ["CMD", "neo4j", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
   oe.openelis.org:
     container_name: openelisglobal-webapp
     ports:
@@ -70,6 +87,19 @@ services:
       SSL_TRUSTSTORE_PASSWORD: ${SSL_TRUSTSTORE_PASSWORD:-tspass}
       TZ: Africa/Nairobi
       SPRING_LIQUIBASE_CONTEXTS: test
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      MODULES_WORKFLOW_GUIDANCE_GEMINI_API_KEY: ${MODULES_WORKFLOW_GUIDANCE_GEMINI_API_KEY:-}
+      MODULES_WORKFLOW_GUIDANCE_GEMINI_MODEL: ${MODULES_WORKFLOW_GUIDANCE_GEMINI_MODEL:-gemini-3.5-flash-lite}
+      MODULES_WORKFLOW_GUIDANCE_GEMINI_REQUEST_TIMEOUT_MS: ${MODULES_WORKFLOW_GUIDANCE_GEMINI_REQUEST_TIMEOUT_MS:-50000}
+      MODULES_WORKFLOW_GUIDANCE_GEMINI_REQUEST_BUDGET_MS: ${MODULES_WORKFLOW_GUIDANCE_GEMINI_REQUEST_BUDGET_MS:-300000}
+      MODULES_WORKFLOW_GUIDANCE_GEMINI_RETRY_MAX_ATTEMPTS: ${MODULES_WORKFLOW_GUIDANCE_GEMINI_RETRY_MAX_ATTEMPTS:-10}
+      MODULES_WORKFLOW_GUIDANCE_ASSISTANT_ENABLED: ${MODULES_WORKFLOW_GUIDANCE_ASSISTANT_ENABLED:-true}
+      MODULES_WORKFLOW_GUIDANCE_NEO4J_ENABLED: "true"
+      MODULES_WORKFLOW_GUIDANCE_NEO4J_URI: "bolt://guidance-graph:7687"
+      MODULES_WORKFLOW_GUIDANCE_NEO4J_USERNAME: "neo4j"
+      MODULES_WORKFLOW_GUIDANCE_NEO4J_PASSWORD: ${NEO4J_PASSWORD:-}
+      MODULES_WORKFLOW_GUIDANCE_NEO4J_DATABASE: "neo4j"
     depends_on:
       certs:
         condition: service_completed_successfully
@@ -137,6 +167,7 @@ volumes:
   bridge-data:
   configuration-data:
   db-data:
+  guidance-graph-data:
   key_trust-store-volume:
   certs-vol:
   keys-vol:

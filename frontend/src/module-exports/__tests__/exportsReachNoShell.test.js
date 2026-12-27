@@ -36,4 +36,9 @@ describe("module-exports", () => {
     expect(exported.ConfigurationContext).toBe(declared.ConfigurationContext);
     expect(exported.NotificationContext).toBe(declared.NotificationContext);
   });
+
+  it("exports the shared side panel for module contributions", async () => {
+    const exported = await import("../components");
+    expect(typeof exported.SlideOver).toBe("function");
+  });
 });

@@ -42,8 +42,10 @@ export default function ExtensionSlot({
   return Wrapper ? <Wrapper>{items}</Wrapper> : <>{items}</>;
 }
 
-/** The slots core pages offer today, with the context each passes. */
+/** The slots core pages and panels offer today, with the context each passes. */
 export const SLOTS = {
   "home.dashboard.cards": "{ user }",
   "patient.header.actions": "{ patientId }",
+  "application.guidance": "global authenticated application context",
+  "help.side-panel": "help panel settings",
 };

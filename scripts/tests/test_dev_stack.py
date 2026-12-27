@@ -270,6 +270,103 @@ class DevStackContractTest(unittest.TestCase):
         self.assertRegex(environment["ANALYZER_SUBNET_PREFIX"], r"^10\.(?:[6-9][0-9]|1[0-9]{2}|2[01][0-9]|22[0-3])$")
         self.assertEqual(environment["OE_UAT_SCENARIOS_ENABLED"], "true")
 
+    def test_workflow_guidance_profile_is_disabled_without_password(self):
+        context = self.dev_stack.make_context(REPO_ROOT)
+
+        with patch.dict(os.environ, {}, clear=True), patch.object(
+            self.dev_stack, "read_dotenv", return_value={}
+        ):
+            environment = self.dev_stack.build_environment(context)
+
+        self.assertNotIn("workflow-guidance", environment.get("COMPOSE_PROFILES", ""))
+
+    def test_default_env_starts_workflow_guidance_profile(self):
+        context = self.dev_stack.make_context(REPO_ROOT)
+
+        with patch.dict(os.environ, {}, clear=True), patch.object(
+            self.dev_stack,
+            "read_dotenv",
+            return_value={"NEO4J_PASSWORD": "secure-test-password"},
+        ):
+            environment = self.dev_stack.build_environment(context)
+
+        self.assertIn("workflow-guidance", environment["COMPOSE_PROFILES"])
+
+    def test_workflow_guidance_profile_uses_password_without_replacing_profiles(self):
+        context = self.dev_stack.make_context(REPO_ROOT)
+
+        with patch.dict(
+            os.environ,
+            {"COMPOSE_PROFILES": "existing", "NEO4J_PASSWORD": "secure-test-password"},
+            clear=True,
+        ), patch.object(self.dev_stack, "read_dotenv", return_value={}):
+            environment = self.dev_stack.build_environment(context)
+
+        self.assertEqual(
+            environment["COMPOSE_PROFILES"], "existing,workflow-guidance"
+        )
+        self.assertEqual(environment["NEO4J_PASSWORD"], "secure-test-password")
+
+    def test_light_setup_starts_the_guidance_graph_profile(self):
+        context = self.dev_stack.make_context(REPO_ROOT, "light")
+        environment = {
+            "COMPOSE_PROFILES": "workflow-guidance",
+            "NEO4J_PASSWORD": "secure-test-password",
+        }
+
+        with patch.object(self.dev_stack, "run") as run:
+            self.dev_stack.start_services(
+                context, environment, refresh_running_backend=False
+            )
+
+        command = run.call_args_list[1].args[0]
+        self.assertIn("guidance-graph", command)
+
+    def test_down_includes_the_guidance_graph_profile(self):
+        context = self.dev_stack.make_context(REPO_ROOT)
+        environment = {"COMPOSE_PROFILES": "existing"}
+
+        with patch.object(self.dev_stack, "run") as run, patch.object(
+            self.dev_stack, "stop_module_dev_servers"
+        ), patch.object(self.dev_stack, "cleanup_analyzer_networks"):
+            self.dev_stack.down_stack(
+                context,
+                environment,
+                remove_volumes=False,
+                confirmed=False,
+            )
+
+        command = run.call_args.args[0]
+        self.assertIn("down", command)
+        self.assertEqual(
+            environment["COMPOSE_PROFILES"], "existing,workflow-guidance"
+        )
+
+    def test_workflow_guidance_profile_requires_a_valid_password(self):
+        context = self.dev_stack.make_context(REPO_ROOT)
+
+        with patch.dict(
+            os.environ, {"COMPOSE_PROFILES": "workflow-guidance"}, clear=True
+        ), patch.object(self.dev_stack, "read_dotenv", return_value={}):
+            with self.assertRaisesRegex(RuntimeError, "NEO4J_PASSWORD"):
+                self.dev_stack.build_environment(context)
+
+    def test_compose_config_redacts_the_neo4j_password(self):
+        rendered = (
+            "NEO4J_AUTH: neo4j/test-secret-password\n"
+            "MODULES_WORKFLOW_GUIDANCE_NEO4J_PASSWORD: test-secret-password\n"
+        )
+
+        redacted = self.dev_stack.redact_neo4j_password(
+            rendered, "test-secret-password"
+        )
+
+        self.assertEqual(
+            redacted,
+            "NEO4J_AUTH: neo4j/[REDACTED]\n"
+            "MODULES_WORKFLOW_GUIDANCE_NEO4J_PASSWORD: [REDACTED]\n",
+        )
+
     def test_explicit_uat_scenario_setting_overrides_isolated_default(self):
         context = self.dev_stack.make_context(REPO_ROOT)
 

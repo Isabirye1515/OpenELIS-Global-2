@@ -20,6 +20,7 @@ import {
   putToOpenElisServerJsonResponse,
 } from "../components/utils/Utils";
 import { useModuleHost } from "../modules/ModuleHostProvider";
+import ApplicationContextContext from "../ApplicationContextContext";
 
 export { FRONTEND_CONTRACT_VERSION } from "../modules/moduleRegistry";
 export { default as ExtensionSlot } from "../modules/ExtensionSlot";
@@ -28,6 +29,11 @@ export { default as ModuleErrorBoundary } from "../modules/ModuleErrorBoundary";
 /** The signed-in user: `userSessionDetails` (roles, permissions, user info) plus `logout` and `refresh`. */
 export function useSession() {
   return useContext(UserSessionDetailsContext);
+}
+
+/** Shared OpenELIS application, user, workflow, and activity context. */
+export function useApplicationContext() {
+  return useContext(ApplicationContextContext);
 }
 
 /** Whether the signed-in user holds a permission key (`mod.<id>.<key>` or a core key). */

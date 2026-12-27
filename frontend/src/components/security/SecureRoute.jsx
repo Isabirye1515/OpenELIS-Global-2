@@ -1,5 +1,6 @@
 import React, { useState, useContext, useEffect } from "react";
 import UserSessionDetailsContext from "../../UserSessionDetailsContext";
+import ApplicationContextContext from "../../ApplicationContextContext";
 import { ConfigurationContext } from "../layout/Layout";
 import { Route, useLocation } from "react-router-dom";
 import { useIdleTimer } from "react-idle-timer";
@@ -15,6 +16,7 @@ const idleWarningTimeout = 1000 * 60; // milliseconds until logout is automatica
 const idleLogoutTimeout = idleTimeout + idleWarningTimeout;
 
 function SecureRoute(props) {
+  const { applicationContext, ...routeProps } = props;
   const [permissionGranted, setPermissionGranted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [stillThereOpen, setStillThereOpen] = useState(false);
@@ -30,6 +32,7 @@ function SecureRoute(props) {
   } = useContext(UserSessionDetailsContext);
 
   const { configurationProperties } = useContext(ConfigurationContext);
+  const { setRouteContext } = useContext(ApplicationContextContext);
 
   // Reset permission when route changes to prevent stale grants from previous routes
   useEffect(() => {
@@ -89,6 +92,17 @@ function SecureRoute(props) {
     errorLoadingSessionDetails,
     location.pathname,
     requireLabUnitAtLogin,
+  ]);
+
+  useEffect(() => {
+    if (permissionGranted && applicationContext) {
+      setRouteContext(applicationContext);
+    }
+  }, [
+    applicationContext,
+    location.pathname,
+    permissionGranted,
+    setRouteContext,
   ]);
 
   const routeAccessAllowed = (userDetails = userSessionDetails) => {
@@ -166,7 +180,7 @@ function SecureRoute(props) {
       {loading && <Loading />}
       {!loading && !userSessionDetails.authenticated && <Loading />}
       {!loading && userSessionDetails.authenticated && permissionGranted && (
-        <Route {...props} />
+        <Route {...routeProps} />
       )}
     </>
   );

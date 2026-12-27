@@ -105,6 +105,16 @@ scripts/dev-stack down
 scripts/dev-stack down --volumes --yes  # explicit reset of this worktree's data
 ```
 
+The optional workflow-guidance graph service starts automatically with the
+development default `NEO4J_PASSWORD=secure-test-password` supplied by
+`.env.example`. Change `NEO4J_PASSWORD` in the ignored `.env` file for another
+local value; never reuse the development default in production. The launcher
+requires at least eight characters and redacts it from
+`scripts/dev-stack config` output. Neo4j is available to containers on the
+stack's private Docker network as `bolt://guidance-graph:7687`; its ports are
+not published to the host. Its data persists in a worktree-scoped volume and is
+removed only by `scripts/dev-stack down --volumes --yes`.
+
 Localhost uses random loopback ports and a locally trusted certificate. Keep the
 development authority's private key local; never share or commit it. Restart a
 browser that was already open if it caches the old trust. Use a browser that

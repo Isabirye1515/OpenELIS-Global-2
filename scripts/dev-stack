@@ -154,7 +154,25 @@ def build_environment(context: StackContext) -> dict[str, str]:
     environment["PATH"] = os.pathsep.join(filter(None, (str(TOOLS_DIR), environment.get("PATH"))))
     for key, value in read_dotenv(context.repo_root / ".env").items():
         environment.setdefault(key, value)
+    profiles = profiles_from(environment)
+    guidance_graph_enabled = "workflow-guidance" in profiles or bool(
+        environment.get("NEO4J_PASSWORD", "")
+    )
+    if guidance_graph_enabled:
+        if len(environment.get("NEO4J_PASSWORD", "")) < 8:
+            raise RuntimeError(
+                "Workflow guidance Neo4j requires NEO4J_PASSWORD with at least 8 characters."
+            )
+        add_profile(environment, "workflow-guidance")
     environment["DEV_STACK_PROJECT"] = context.project
+    legacy_gemini_key = environment.get("GEMINI_API_KEY", "").strip()
+    legacy_gemini_model = environment.get("GEMINI_MODEL", "").strip()
+    if legacy_gemini_key and not environment.get("MODULES_WORKFLOW_GUIDANCE_GEMINI_API_KEY"):
+        environment["MODULES_WORKFLOW_GUIDANCE_GEMINI_API_KEY"] = legacy_gemini_key
+    if legacy_gemini_model and not environment.get("MODULES_WORKFLOW_GUIDANCE_GEMINI_MODEL"):
+        environment["MODULES_WORKFLOW_GUIDANCE_GEMINI_MODEL"] = legacy_gemini_model
+    if legacy_gemini_key and not environment.get("MODULES_WORKFLOW_GUIDANCE_ASSISTANT_ENABLED"):
+        environment["MODULES_WORKFLOW_GUIDANCE_ASSISTANT_ENABLED"] = "true"
     environment["OE_UAT_SCENARIOS_ENABLED"] = uat_scenarios_enabled
     domain = environment.get("LETSENCRYPT_DOMAIN", "localhost")
     environment["LETSENCRYPT_DOMAIN"] = domain
@@ -175,6 +193,27 @@ def build_environment(context: StackContext) -> dict[str, str]:
     for _, variable, repository, _ in APPLICATION_IMAGES:
         environment.setdefault(variable, published_image(environment, repository))
     return environment
+
+
+def profiles_from(environment: dict[str, str]) -> list[str]:
+    return [
+        profile.strip()
+        for profile in environment.get("COMPOSE_PROFILES", "").split(",")
+        if profile.strip()
+    ]
+
+
+def add_profile(environment: dict[str, str], profile: str) -> None:
+    profiles = profiles_from(environment)
+    if profile not in profiles:
+        profiles.append(profile)
+    environment["COMPOSE_PROFILES"] = ",".join(profiles)
+
+
+def redact_neo4j_password(rendered_config: str, password: str) -> str:
+    if not password:
+        return rendered_config
+    return rendered_config.replace(password, "[REDACTED]")
 
 
 def compose_command(context: StackContext, *arguments: str) -> list[str]:
@@ -257,6 +296,10 @@ def start_services(
     refresh_running_backend: bool,
 ) -> None:
     services = LIGHT_SERVICES if context.setup == "light" else ()
+    if context.setup == "light" and "workflow-guidance" in environment.get(
+        "COMPOSE_PROFILES", ""
+    ).split(","):
+        services += ("guidance-graph",)
     if context.setup == "light":
         run(
             compose_command(context, "rm", "--stop", "--force", *FULL_ONLY_SERVICES),
@@ -282,6 +325,23 @@ def start_services(
             cwd=context.project_dir,
             environment=environment,
         )
+
+
+def down_stack(
+    context: StackContext,
+    environment: dict[str, str],
+    *,
+    remove_volumes: bool,
+    confirmed: bool,
+) -> None:
+    validate_down_options(remove_volumes, confirmed)
+    stop_module_dev_servers(context)
+    cleanup_analyzer_networks(context, environment)
+    add_profile(environment, "workflow-guidance")
+    down_args = ["down", "--remove-orphans"]
+    if remove_volumes:
+        down_args.append("--volumes")
+    run(compose_command(context, *down_args), cwd=context.project_dir, environment=environment)
 
 
 def ensure_local_env(context: StackContext) -> None:
@@ -1333,7 +1393,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         doctor(context, environment)
     elif args.command == "config":
         bootstrap_analyzer_harness(context, environment)
-        run(compose_command(context, "config"), cwd=context.project_dir, environment=environment)
+        result = run(
+            compose_command(context, "config"),
+            cwd=context.project_dir,
+            environment=environment,
+            capture=True,
+        )
+        print(
+            redact_neo4j_password(
+                result.stdout, environment.get("NEO4J_PASSWORD", "")
+            ),
+            end="",
+        )
     elif args.command == "up":
         modules = read_module_checkouts(args.module)
         warn_on_low_disk(context)
@@ -1400,13 +1471,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 initialize_harness_scenarios(context, environment)
         print_endpoints(context, environment)
     elif args.command == "down":
-        validate_down_options(args.volumes, args.yes)
-        stop_module_dev_servers(context)
-        cleanup_analyzer_networks(context, environment)
-        down_args = ["down", "--remove-orphans"]
-        if args.volumes:
-            down_args.append("--volumes")
-        run(compose_command(context, *down_args), cwd=context.project_dir, environment=environment)
+        down_stack(
+            context,
+            environment,
+            remove_volumes=args.volumes,
+            confirmed=args.yes,
+        )
     elif args.command == "status":
         run(compose_command(context, "ps"), cwd=context.project_dir, environment=environment)
         try:

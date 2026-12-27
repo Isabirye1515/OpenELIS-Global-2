@@ -1420,30 +1420,55 @@ export default function App() {
                 <SecureRoute
                   path="/SampleShipment"
                   exact
+                  applicationContext={{
+                    module: "SAMPLE_SHIPMENT",
+                    screen: "SAMPLE_SHIPMENT_DASHBOARD",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   render={() => <ShipmentDashboard />}
                   role={[Roles.RECEPTION, Roles.RESULTS, Roles.GLOBAL_ADMIN]}
                 />
                 <SecureRoute
                   path="/SampleShipment/create-box"
                   exact
+                  applicationContext={{
+                    module: "SAMPLE_SHIPMENT",
+                    screen: "SAMPLE_SHIPMENT_BOX_CREATE",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   render={() => <BoxCreation />}
                   role={[Roles.RECEPTION, Roles.RESULTS, Roles.GLOBAL_ADMIN]}
                 />
                 <SecureRoute
                   path="/SampleShipment/box/:boxId"
                   exact
+                  applicationContext={{
+                    module: "SAMPLE_SHIPMENT",
+                    screen: "SAMPLE_SHIPMENT_BOX_DETAIL",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   component={BoxDetails}
                   role={[Roles.RECEPTION, Roles.RESULTS, Roles.GLOBAL_ADMIN]}
                 />
                 <SecureRoute
                   path="/SampleShipment/receive"
                   exact
+                  applicationContext={{
+                    module: "SPECIMEN",
+                    screen: "SPECIMEN_RECEPTION",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   render={() => <ReceptionWorkflow />}
                   role={[Roles.RECEPTION, Roles.RESULTS, Roles.GLOBAL_ADMIN]}
                 />
                 <SecureRoute
                   path="/SampleShipment/reports"
                   exact
+                  applicationContext={{
+                    module: "SAMPLE_SHIPMENT",
+                    screen: "SAMPLE_SHIPMENT_REPORTS",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   render={() => (
                     <Suspense fallback={null}>
                       <ShipmentReport />
@@ -1454,17 +1479,32 @@ export default function App() {
                 <SecureRoute
                   path="/SampleShipment/settings"
                   exact
+                  applicationContext={{
+                    module: "SAMPLE_SHIPMENT",
+                    screen: "SAMPLE_SHIPMENT_SETTINGS",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   render={() => <ShipmentSettings />}
                   role={[Roles.RECEPTION, Roles.GLOBAL_ADMIN]}
                 />
                 <SecureRoute
                   path="/SampleShipment/reference-lab-results"
                   exact
+                  applicationContext={{
+                    module: "SAMPLE_SHIPMENT",
+                    screen: "REFERENCE_LAB_RESULTS",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   render={() => <ReferenceLabResults />}
                   role={[Roles.RECEPTION, Roles.RESULTS, Roles.GLOBAL_ADMIN]}
                 />
                 <SecureRoute
                   path="/SampleShipment/:tab"
+                  applicationContext={{
+                    module: "SAMPLE_SHIPMENT",
+                    screen: "SAMPLE_SHIPMENT_DASHBOARD",
+                    menuElementId: "menu_sample_shipment",
+                  }}
                   render={() => <ShipmentDashboard />}
                   role={[Roles.RECEPTION, Roles.RESULTS, Roles.GLOBAL_ADMIN]}
                 />
@@ -1549,6 +1589,10 @@ export default function App() {
                 <SecureRoute
                   path="/analyzers/qc/instruments/:instrumentId"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_INSTRUMENT_DETAIL",
+                  }}
                   render={() => <InstrumentDetailPage />}
                   role={Roles.LAB_SUPERVISOR}
                 />
@@ -1556,6 +1600,11 @@ export default function App() {
                 <SecureRoute
                   path="/qa/qc/dashboard"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_DASHBOARD",
+                    menuElementId: "menu_qa_qc_dashboard",
+                  }}
                   render={() => <QCDashboard />}
                   role={Roles.LAB_SUPERVISOR}
                 />
@@ -1564,18 +1613,32 @@ export default function App() {
                 <SecureRoute
                   path="/qa/qc/dashboard"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_DASHBOARD",
+                    menuElementId: "menu_qa_qc_dashboard",
+                  }}
                   render={() => <QCDashboard initialTab={1} />}
                   role={Roles.LAB_SUPERVISOR}
                 />
                 <SecureRoute
                   path="/qa/qc/alerts"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_ALERTS",
+                    menuElementId: "menu_qa_qc_alerts",
+                  }}
                   render={() => <QCDashboard initialTab={1} />}
                   role={Roles.LAB_SUPERVISOR}
                 />
                 <SecureRoute
                   path="/analyzers/qc/charts/:analyzerId"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_CONTROL_CHART",
+                  }}
                   render={() => <ControlChartDetail />}
                   role={Roles.LAB_SUPERVISOR}
                 />
@@ -1587,18 +1650,33 @@ export default function App() {
                 <SecureRoute
                   path="/qa/qc/control-lots"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_CONTROL_LOTS",
+                    menuElementId: "menu_qa_qc_control_lots",
+                  }}
                   render={() => <ControlLotList />}
                   role={Roles.LAB_SUPERVISOR}
                 />
                 <SecureRoute
                   path="/analyzers/qc/control-lots/new"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_CONTROL_LOT_SETUP",
+                    menuElementId: "menu_qa_qc_control_lots",
+                  }}
                   render={() => <ControlLotSetup />}
                   role={Roles.LAB_SUPERVISOR}
                 />
                 <SecureRoute
                   path="/analyzers/qc/control-lots/:id"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_CONTROL_LOT_SETUP",
+                    menuElementId: "menu_qa_qc_control_lots",
+                  }}
                   render={() => <ControlLotSetup />}
                   role={Roles.LAB_SUPERVISOR}
                 />
@@ -1610,6 +1688,11 @@ export default function App() {
                 <SecureRoute
                   path="/qa/qc/rule-config"
                   exact
+                  applicationContext={{
+                    module: "QUALITY_CONTROL",
+                    screen: "QC_RULE_CONFIGURATION",
+                    menuElementId: "menu_qa_qc_rule_config",
+                  }}
                   render={() => <RuleConfigPanel />}
                   role={Roles.LAB_SUPERVISOR}
                 />
@@ -1696,6 +1779,11 @@ export default function App() {
                 <SecureRoute
                   path="/Results"
                   exact
+                  applicationContext={{
+                    module: "RESULTS",
+                    screen: "RESULTS_ENTRY",
+                    menuElementId: "menu_results_unified",
+                  }}
                   render={() => (
                     <RouteErrorBoundary {...routeErrorResultsSearch}>
                       <UnifiedResultsRoute />
@@ -1810,12 +1898,22 @@ export default function App() {
                 <SecureRoute
                   path="/validation"
                   exact
+                  applicationContext={{
+                    module: "VALIDATION",
+                    screen: "RESULT_VALIDATION",
+                    menuElementId: "menu_resultvalidation",
+                  }}
                   render={() => <StudyValidation key="validation" />}
                   role={Roles.VALIDATION}
                 />
                 <SecureRoute
                   path="/ResultValidation"
                   exact
+                  applicationContext={{
+                    module: "VALIDATION",
+                    screen: "RESULT_VALIDATION",
+                    menuElementId: "menu_resultvalidation",
+                  }}
                   render={() => <StudyValidation key="ResultValidation" />}
                   role={Roles.VALIDATION}
                 />

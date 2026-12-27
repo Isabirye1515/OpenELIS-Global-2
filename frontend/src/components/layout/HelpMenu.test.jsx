@@ -10,6 +10,10 @@ vi.mock("../utils/Utils", () => ({
   getFromOpenElisServer: vi.fn(),
 }));
 
+vi.mock("../../modules/ExtensionSlot", () => ({
+  default: ({ name }) => <div data-testid="extension-slot" data-slot={name} />,
+}));
+
 // Replaced inline utils require
 
 const renderWithIntl = (component) =>
@@ -199,5 +203,15 @@ describe("HelpMenu", () => {
       expect(openSpy).not.toHaveBeenCalled();
       expect(toggle).not.toHaveBeenCalled();
     });
+  });
+
+  test("provides an extension slot for controls from loaded modules", () => {
+    getFromOpenElisServer.mockImplementation((_, callback) => callback({}));
+    renderWithIntl(<HelpMenu helpOpen handlePanelToggle={() => {}} />);
+
+    expect(screen.getByTestId("extension-slot")).toHaveAttribute(
+      "data-slot",
+      "help.side-panel",
+    );
   });
 });

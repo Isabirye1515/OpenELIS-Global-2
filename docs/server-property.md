@@ -81,5 +81,20 @@ files. As such, if it seems that the values in the config directory are not
 being used, it could be that different values are being supplied in
 extra.properties
 
+Workflow Guidance Gemini settings may be placed in
+`/run/secrets/extra.properties` using module property names:
+
+```properties
+# modules.workflow-guidance.gemini.api-key=
+modules.workflow-guidance.gemini.model=gemini-3.5-flash-lite
+modules.workflow-guidance.assistant.enabled=true
+modules.workflow-guidance.gemini.request-timeout-ms=50000
+modules.workflow-guidance.gemini.request-budget-ms=300000
+modules.workflow-guidance.gemini.retry.max-attempts=10
+```
+
+Never commit the API key. If the assistant is disabled, the API key may be
+omitted.
+
 For a full properties list, please see the
 [wiki entry here](https://github.com/DIGI-UW/OpenELIS-Global-2/wiki/Properties)

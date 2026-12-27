@@ -6,6 +6,10 @@ the shell's surface (`openelis_core/components`, `/api`, `/hooks`, `/contexts`,
 test double per entry point. The package version is the frontend contract
 version the shell publishes in `/rest/module-registry`.
 
+The shared component surface includes `SlideOver` for module panels that match
+the shell's notification drawer. Set `modal={false}` for a non-blocking panel
+that leaves the background visible and interactive.
+
 Nothing here runs in the browser: a module keeps importing `openelis_core/*`
 and the shell provides those at runtime. The full guide is
 [docs/modules.md](../../../docs/modules.md) in the core repository.

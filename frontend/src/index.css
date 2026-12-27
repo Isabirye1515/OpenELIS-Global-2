@@ -65,6 +65,10 @@ a.cds--header__name.cds--header__name > span {
   pointer-events: auto;
 }
 
+.slide-over-root.non-modal.show {
+  pointer-events: none;
+}
+
 .slide-over-backdrop {
   position: fixed;
   top: 0;
@@ -82,6 +86,7 @@ a.cds--header__name.cds--header__name > span {
 .slide-over-panel {
   position: fixed;
   top: 53px;
+  pointer-events: auto;
   /* Adjust this value based on the height of your header */
   transition:
     transform 0.4s ease-in-out,
